@@ -78,7 +78,13 @@ some when that changes, say after a login.
 | 1   | `SECRET`   | A password or the like: masked while typed, kept out of history. |
 | 2-7 | reserved   | Must be `0`. Clients **must** ignore unknown bits.              |
 
-Arguments are positional.
+Arguments are positional: the first fills the first param, and so on, so only
+the last params can be left out. A command that reads its arguments any other
+way cannot be described exactly.
+
+A `SECRET` param **must not** follow an `OPTIONAL` param that is not itself
+`SECRET`: a player who leaves that one out types the secret in its place,
+unmasked. A client **should** treat such a param as `SECRET` too.
 
 ### Types
 
@@ -92,8 +98,13 @@ Arguments are positional.
 | `5`       | `RAY`     | 6         | A ray: `x y z dx dy dz`, as the Pie Menu's `%r`. | `%r` |
 | `6`-`255` | reserved  |           | A client treats an unknown Type as `TEXT`.    |       |
 
-A param takes as many space-separated arguments as its row says. Its Token is
-what a client offers to complete it with, see [Aim tokens](#aim-tokens).
+A param takes as many space-separated arguments as its row says, and a `TEXT`
+param that comes last takes every word left. A double-quoted run is one
+argument. Its Token is what a client offers to complete it with, see
+[Aim tokens](#aim-tokens).
+
+A reserved Type has no fields after Name and takes 1 argument. A Type that needs
+more comes with a new Version.
 
 There is no number type: the arguments servers take that are not words are
 durations such as `30min` or `perma`, which no number type fits. A toggle is a
@@ -155,6 +166,9 @@ The tokens are `%p`, `%b`, `%h` and `%r`, meaning and written exactly as the
 Pie Menu defines them, from the aim when the line is sent. A client offers a
 param's [Token](#types) among its completions, so `/votekick ` offers `%p`
 beside the player picker.
+
+A token counts as as many arguments as it expands to, `%p` 1, `%b` and `%h` 3
+and `%r` 6, whatever the Type of the param it is typed for.
 
 A token is replaced only when it is a whole word outside double quotes, in a
 line whose first word is a listed command's name. Anything else goes out as
